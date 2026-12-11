@@ -1,0 +1,6 @@
+{
+  "name": "Harborline ATS",
+  "description": "Full-stack recruitment platform with automated ATS resume screening, role-based dashboards, and interview scheduling.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

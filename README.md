@@ -1,103 +1,77 @@
-# Smart Job Portal with ATS Resume Screening
+# Harborline — Recruitment & ATS Platform
 
-A full-stack recruitment platform designed to simplify the hiring process by connecting candidates, recruiters, and administrators through a centralized application.
+A full-stack recruitment and applicant tracking system (ATS) featuring role-based access control, automated resume parsing and job-compatibility scoring, real-time candidate status tracking, interview scheduling, and hiring pipeline analytics.
 
-## Overview
+## Core Features
 
-The Smart Job Portal allows candidates to create accounts, upload resumes, explore job opportunities, apply for positions, and track application statuses.
+- **Public Job Board & Pre-Screening**: Candidates can browse, search, and filter open requisitions by department and work mode, inspect technical requirements, and run an ATS compatibility check before submitting an application.
+- **Resume Parser & ATS Matching Engine**: Supports `.pdf`, `.docx`, `.txt`, and `.md` uploads as well as direct text input. Extracts normalized technical skills, estimated years of experience, and education level, then scores applications across skill coverage (55%), experience alignment (25%), and domain keyword relevance (20%).
+- **Candidate Workspace**: Manage saved resumes, set a primary CV, view live pipeline progress (`Applied` → `Screening` → `Interview` → `Offer` → `Hired`), inspect scheduled interview details, and review an application event timeline.
+- **Recruiter & Admin Dashboards**:
+  - Publish, pause, close, or remove job requisitions.
+  - Screen applicants sorted by ATS score, update stage decisions, and record evaluation notes.
+  - Schedule technical, video, phone, or on-site interviews with meeting links and interviewer assignments.
+  - Review pipeline conversion funnel metrics, department hiring velocity, and manage user roles (`candidate`, `recruiter`, `admin`).
 
-The platform also includes an ATS-inspired resume screening module that analyzes resumes against job requirements and generates candidate matching scores.
+## Tech Stack
 
-Recruiters and administrators can manage job postings, applicants, interview schedules, and recruitment activities through dedicated dashboards.
-
-## Features
-
-- Candidate registration and login
-- Resume upload and management
-- Job listing and application management
-- Application status tracking
-- ATS-inspired resume screening
-- Resume-to-job matching scores
-- Role-based authentication and authorization
-- Recruiter dashboard
-- Admin dashboard
-- Applicant management
-- Interview scheduling
-- Analytics and reporting
-
-## Technology Stack
-
-| Layer | Technologies |
-|---|---|
-| Frontend | React.js, Tailwind CSS |
-| Backend | Java, Spring Boot |
-| Database | MySQL |
-| API | REST APIs |
-| Authentication | JWT, Spring Security |
-
-## System Modules
-
-1. **Candidate Module:** Registration, login, resume upload, job applications and application tracking.
-2. **Recruiter Module:** Job posting, applicant management and interview scheduling.
-3. **Admin Module:** User and recruitment management.
-4. **ATS Module:** Resume analysis and candidate matching scores.
+- **Frontend**: React 19, TypeScript, Tailwind CSS v4, Lucide Icons
+- **Backend**: Node.js, Express, Zod validation
+- **Database**: PostgreSQL with Drizzle ORM (`src/db/schema.ts`)
+- **Authentication**: Firebase Authentication (Google Sign-In) with server-side JWT ID token verification via `firebase-admin`
 
 ## Project Structure
 
-The following is a suggested structure. Adapt it to your actual source-code folders.
-
 ```text
-smart-job-portal-ats/
-│
-├── frontend/
-│   └── React application
-│
-├── backend/
-│   └── Spring Boot application
-│
-├── database/
-│   └── database scripts
-│
-├── screenshots/
-│   └── application screenshots
-│
-├── docs/
-│   └── project documentation
-│
-├── .gitignore
-└── README.md
+├── server.ts                    # Express API server & Vite middleware
+├── src/
+│   ├── App.tsx                  # Root shell, auth session sync & navigation
+│   ├── components/
+│   │   ├── JobBoardView.tsx         # Public career portal & ATS pre-check drawer
+│   │   ├── CandidatePortalView.tsx  # Resume vault & real-time application tracker
+│   │   ├── RecruiterDashboardView.tsx # Applicant pipeline, job manager & scheduler
+│   │   └── AdminAnalyticsView.tsx   # Funnel analytics & RBAC user directory
+│   ├── db/
+│   │   ├── schema.ts            # Drizzle PostgreSQL tables & relations
+│   │   ├── index.ts             # pg.Pool connection configuration
+│   │   ├── queries.ts           # Parameterized data access layer
+│   │   └── drizzle.config.ts    # Drizzle Kit migration config
+│   ├── lib/
+│   │   ├── ats-engine.ts        # Skill extraction & weighted ATS scoring logic
+│   │   ├── file-parser.ts       # PDF, DOCX, and TXT text extraction
+│   │   ├── firebase.ts          # Client Firebase Auth SDK wrapper
+│   │   └── firebase-admin.ts    # Server-side token verifier
+│   └── middleware/
+│       └── auth.ts              # Bearer token & RBAC middleware
+└── firebase-applet-config.json  # Firebase project client configuration
 ```
 
-## Getting Started
+## REST API Overview
 
-Clone the repository:
+- `GET /api/jobs` — List open requisitions (filterable)
+- `POST /api/jobs` — Create a job requisition (`recruiter` / `admin`)
+- `PATCH /api/jobs/:id` — Update job details or status (`recruiter` / `admin`)
+- `GET /api/resumes` & `POST /api/resumes` — List, upload, and parse candidate resumes
+- `POST /api/ats/preview` — Run an ATS compatibility evaluation prior to applying
+- `POST /api/applications` — Submit an application and store ATS score breakdown
+- `GET /api/applications/mine` — Candidate real-time application & interview tracker
+- `GET /api/recruiter/applications` & `PATCH /api/recruiter/applications/:id` — Screen applicants and update pipeline stages
+- `POST /api/interviews` & `PATCH /api/interviews/:id` — Schedule and update interview rounds
+- `GET /api/analytics` — Hiring funnel and department metrics (`recruiter` / `admin`)
+- `GET /api/admin/users` & `PATCH /api/admin/users/:id/role` — Role-based user management (`admin`)
 
-```bash
-git clone https://github.com/YOUR_USERNAME/smart-job-portal-ats.git
-cd smart-job-portal-ats
-```
+## Local Development
 
-Install and configure the frontend and backend dependencies according to their respective project configuration files.
-
-Configure your MySQL database and application environment variables before running the application.
-
-## Future Enhancements
-
-- AI-powered resume analysis
-- Advanced job recommendation system
-- Email notifications
-- Enhanced ATS keyword analysis
-- Interview preparation assistant
-- Recruitment analytics
-
-## Author
-
-**Mohammed Amer**
-
-B.Tech – Computer Science and Engineering (Cyber Security)
-
-GitHub: https://github.com/mohammed-amer
-
----
-
-*This project is intended for learning and portfolio demonstration.*
+1. Install dependencies:
+   ```bash
+   npm install
+   ```
+2. Copy `.env.example` to `.env` and fill in your PostgreSQL credentials.
+3. Push the database schema:
+   ```bash
+   npx drizzle-kit push --config=src/db/drizzle.config.ts
+   ```
+4. Start the development server on port 3000:
+   ```bash
+   npm run dev
+   ```
